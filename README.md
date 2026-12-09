@@ -4,7 +4,7 @@
 ![macOS 11 or newer](https://img.shields.io/badge/macOS-11%2B-blue)
 ![Linux x86_64 and arm64](https://img.shields.io/badge/Linux-x86__64%20%26%20arm64-blue)
 ![Apple Silicon and Intel](https://img.shields.io/badge/Apple%20Silicon%20%26%20Intel-native-green)
-![Status: beta](https://img.shields.io/badge/status-beta-orange)
+![Status: stable](https://img.shields.io/badge/status-stable-green)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 [![vibe-coded](https://img.shields.io/badge/vibe-coded-ff69b4?logo=musicbrainz&logoColor=white)](https://en.wikipedia.org/wiki/Vibe_coding)
 
@@ -43,20 +43,20 @@ This project is not made or endorsed by Brother.
 | Printer | Native driver | PostScript driver | Tested |
 |---|:---:|:---:|:---:|
 | HL-3070CW | Yes | Yes | **Yes** |
-| HL-3040CN | Yes, from 0.5.2 | No | No |
-| HL-3045CN | Yes, from 0.5.2 | No | No |
-| HL-3075CW | Yes, from 0.5.2 | No | No |
-| DCP-9010CN | Yes, from 0.5.2 | No | No |
-| MFC-9010CN | Yes, from 0.5.2 | No | No |
-| MFC-9120CN | Yes, from 0.5.2 | No | No |
-| MFC-9125CN | Yes, from 0.5.2 | No | No |
-| MFC-9320CW | Yes, from 0.5.2 | No | No |
-| MFC-9325CW | Yes, from 0.5.2 | No | No |
+| HL-3040CN | Yes | No | No |
+| HL-3045CN | Yes | No | No |
+| HL-3075CW | Yes | No | No |
+| DCP-9010CN | Yes | No | No |
+| MFC-9010CN | Yes | No | No |
+| MFC-9120CN | Yes | No | No |
+| MFC-9125CN | Yes | No | No |
+| MFC-9320CW | Yes | No | No |
+| MFC-9325CW | Yes | No | No |
 
-*Tested* means that this driver has printed on that printer, on paper. On the HL-3070CW that was in
-black and white. Colour has not been printed on paper yet ([What works](#what-works)).
+*Tested* means that this driver has printed on that printer, on paper, in black and white and in
+colour ([What works](#what-works)).
 
-The other nine have the same engine. In all 65 of the project's test jobs, Brother's own driver
+The other nine have the same engine. In all 68 of the project's test jobs, Brother's own driver
 writes the same data for each of them as for the HL-3070CW. They are marked *untested* in the list
 of drivers too. If you have one, please
 [tell us whether it prints](https://github.com/rolandzeiner/brother-hl3070cw-driver/issues): the
@@ -103,8 +103,8 @@ package is `Brother_PrinterDrivers_ColorLaser`, version 5.0.0. Whether that down
 same files, and whether it installs on macOS 27, has not been checked. Only the data files are used;
 Brother's Intel program is never run.
 
-From version 0.5.2 you can also take the data out of Brother's package without installing it. Install
-this driver (steps 2 to 4), then give the package to this helper, without `sudo`:
+You can also take the data out of Brother's package without installing it. Install this driver
+(steps 2 to 4), then give the package to this helper, without `sudo`:
 
 - Brother's Mac package, a `.pkg`. If you have a `.dmg`, open it and use the `.pkg` inside. This was
   tested with a package rebuilt from an installed copy of Brother's driver, not yet with Brother's
@@ -214,14 +214,14 @@ native driver; [What works](#what-works) shows which of them the PostScript driv
 - **Improve Gray Color**, **Enhance Black Printing**, **Toner Save Mode** and **Improve Print
   Output** (less paper curl or better toner fixing) work as in Brother's driver. Enhance Black
   Printing applies to colour jobs only.
-- **Custom paper sizes** (from version 0.5.2) from 70 x 116 mm to 215.9 x 406.4 mm work with the
-  native driver. The data matches what Brother's driver sends. Choosing them in the print dialog,
-  and printing them on paper, has not been tested.
+- **Custom paper sizes** from 70 x 116 mm to 215.9 x 406.4 mm work with the native driver. The
+  data matches what Brother's driver sends. Choosing them in the print dialog, and printing them on
+  paper, has not been tested.
 - **Paper size**, **paper source** (tray or manual feed) and **media type** (plain, thin, thick,
   envelopes, labels and more) are in the usual places.
 
-From version 0.5.2 the options are in English and German, following the language of your system. The
-names in this guide are the English ones.
+The options are in English and German, following the language of your system. The names in this
+guide are the English ones.
 
 To make black and white the default, open the print dialog, set **Color / Mono** to **Mono** and
 save the settings as a preset.
@@ -375,9 +375,9 @@ cd brother-hl3070cw-driver
 make
 ```
 
-To share an HL-3070CW with every computer and phone in the house over AirPrint, run it as a print
-server in Docker, for example on a Raspberry Pi: see [docker/README.md](docker/README.md). Use 0.5.3
-or newer for it: the earlier ones have security flaws.
+To share the printer with every computer and phone in the house over AirPrint, run it as a print
+server in Docker, for example on a Raspberry Pi: see [docker/README.md](docker/README.md). Use 1.0.0
+or newer for it: the earlier ones have security flaws, and 1.0.0 serves all supported printers.
 
 ## What works
 
@@ -389,14 +389,14 @@ the same data, untested on paper.
 | Black and white | Identical to Brother's driver, byte for byte | The printer's own rendering |
 | Colour | Brother's colour tables and halftones; about 99.96 % of all dots identical to Brother's driver | The printer's own rendering |
 | Fine quality (2400 dpi class) | The same dots as Brother's driver (in colour: as above); the compressed data matches Brother's for about 95 % of lines | Not available |
-| Paper sizes | All 22 of Brother's driver, and custom sizes from 0.5.2 | All 22 |
+| Paper sizes | All 22 of Brother's driver, and custom sizes | All 22 |
 | Tray and manual feed | Yes | Yes |
 | Media types | All 11 | All 11 |
 | Color / Mono / Auto, Color Mode, Improve Gray, Enhance Black, Improve Print Output | Yes | Color / Mono only |
 | Toner Save | Yes | Yes |
 | Secure Print (PIN) | Yes | No |
 | Sleep Time (the printer's power-saving delay) | No, set it on the printer | No, set it on the printer |
-| Option names in German | From 0.5.2 | From 0.5.2 |
+| Option names in German | Yes | Yes |
 
 The driver has been tested with an HL-3070CW connected over Wi-Fi. Ethernet and USB should work the
 same way but have not been tested.
@@ -405,9 +405,12 @@ With version 0.5.2, black-and-white pages have been printed on paper from a Mac 
 driver, in Normal and in Fine quality, and over AirPrint through the print server on a Raspberry Pi,
 in Draft, Normal and Best quality. A cancelled job stopped on the page it had started, and the next
 job printed normally. Secure Print was last tested on paper with versions 0.4.0 and 0.4.1: the jobs
-were released on the printer's panel with their PIN. Colour has so far only been compared with the
-data Brother's driver produces, because the test printer's cyan cartridge is empty. If a colour page
-looks wrong, please
+were released on the printer's panel with their PIN.
+
+Colour was printed on paper with the 1.0.0 candidate. A page from this driver and the same page from
+Brother's driver look the same. Fine quality, Toner Save and Improve Gray Color off printed as
+expected, and black-and-white pages in a colour job used black toner only. The PostScript driver
+printed the same page with weaker light colours. If a colour page looks wrong, please
 [open an issue](https://github.com/rolandzeiner/brother-hl3070cw-driver/issues).
 
 Like other printer drivers of this kind (Brother's included), it is a PPD-based driver. macOS 27 and
@@ -515,13 +518,14 @@ data. (The helper opens Brother's package as you and gives root no path that you
 That step takes no paths from its command line, follows no symbolic links inside Brother's package and uses only
 files that belong to root and are not writable by everyone.
 
-The code has been reviewed for security problems by its authors, with sanitizer builds, damaged
-input files and static analysis. Those reviews are not a guarantee: they missed flaws in that
+The code has been reviewed for security problems by its authors, with sanitizer builds, fuzzing,
+damaged input files and static analysis. Those reviews are not a guarantee: they missed flaws in that
 copying step, which were found with CodeQL's help and fixed in 0.5.0, and flaws in the Docker print
 server's access rules, fixed in 0.5.2. The print server also passed jobs in a format it did not
-know to the printer unchanged, past the driver, fixed in 0.5.3. No outside party has audited the
-code. `make check` and `make lint` repeat the tests. GitHub runs both on every push to `main` and
-`dev`, along with CodeQL, which scans the Mac build.
+know to the printer unchanged, past the driver (fixed in 0.5.3), and showed the file names of jobs
+to other clients (fixed in 1.0.0). No outside party has audited the code. `make check` and
+`make lint` repeat the tests. GitHub runs both on every push to `main` and `dev`, along with
+CodeQL, which scans the Mac build.
 
 Like Brother's driver, this one sends the title of the document and your user name to the
 printer with every job, and the connection to the printer is not encrypted. Use the printer on a

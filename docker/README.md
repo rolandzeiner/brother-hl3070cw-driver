@@ -22,12 +22,15 @@ It is built on Debian testing (forky), which carries the current CUPS 2.4 releas
 fixes. Debian stable stays on CUPS 2.4.10, with more known security problems open. To build on
 stable anyway, add `--build-arg DEBIAN=trixie-slim` to `docker compose build`.
 
-**Versions of the print server up to 0.5.2 have security flaws. Use 0.5.3 or newer.**
+**Versions of the print server up to 0.5.3 have security flaws. Use 1.0.0 or newer.**
 
 - 0.5.0, 0.5.1 and builds from before them got wrong who may do what (fixed in 0.5.2).
 - Up to 0.5.2, the print server passed a job in a format it did not know to the printer unchanged,
   past the driver. It took a banner page's template from any path the banner named, and it sent job
   notifications to any address a client gave (fixed in 0.5.3).
+- Up to 0.5.3, every client could read the file name another client sent with a job, and nothing
+  limited the memory that waiting jobs take (fixed in 1.0.0). For the limit, add `size=512m` to
+  `/var/spool/cups` in your `tmpfs` list, as in the example below.
 
 ## What you need
 
@@ -78,7 +81,7 @@ services:
 | `PRINTER_OPTIONS` | Default options, for example `BREnhanceBlkPrt=ON`. A client's choice of colour or quality replaces the defaults for both, so don't use it for `BRMonoColor` or `BRResolution` | none |
 | `PRINTER_COLOR` | `no` while a colour toner is empty: clients see a black-and-white printer, and whatever they choose there prints in Mono. A job that names the driver's own option (`lp -o BRMonoColor=FullColor`) still prints in colour | `yes` |
 | `LISTEN` | Address and port CUPS listens on | `*:631` |
-| `ALLOW_FROM` | Who may print: addresses or networks, separated by spaces, or `*` for everyone (from 0.5.2). `@LOCAL` is every network the machine is in, Docker's included | `@LOCAL` |
+| `ALLOW_FROM` | Who may print: addresses or networks, separated by spaces, or `*` for everyone. `@LOCAL` is every network the machine is in, Docker's included | `@LOCAL` |
 | `PRINTER_UUID` | The printer's UUID. Set it if you run two print servers with the same name and the default `LISTEN`: they would get the same one | derived from the name and `LISTEN` |
 | `WEB_FROM` | IP addresses or networks (like `192.0.2.0/24`, no names) that may use the web interface's administration without a CUPS login, for example a reverse proxy that does the login | no web interface |
 | `LOG_LEVEL` | `warn`, `info` or `debug`. At `debug` the log shows each job's settings, Secure Print PIN included | `warn` |
@@ -91,7 +94,7 @@ The container is set up from these settings at every start and keeps everything 
 - Changes made in the web interface last until the next restart.
 - A restart loses the jobs that are still waiting.
 - Waiting jobs take up to 512 MB of memory, set by `size=512m` at `/var/spool/cups`. A larger
-  document is refused. A job on hold is cancelled after a day.
+  document is refused. A job held without a release time is cancelled after a day.
 - A finished job stays listed for a day, without its document: iPhones send a job again when it
   disappears from the list right after printing.
 - A failed job keeps its document until it is cancelled or the container restarts. Send it again
