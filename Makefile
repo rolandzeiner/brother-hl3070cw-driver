@@ -1,4 +1,4 @@
-# Native CUPS filter for the Brother HL-3070CW, for macOS and Linux.
+# Native CUPS filter for the Brother HL-3070CW and its nine siblings, for macOS and Linux.
 #
 #   make            build/rastertohl3070cw: on macOS a universal binary (arm64 +
 #                   x86_64), on Linux for the machine it is built on
@@ -12,8 +12,6 @@
 
 VERSION  ?= 0.5.3
 OS       := $(shell uname -s)
-# -ffp-contract=off: no fused multiply-add, so the grey conversion rounds
-# exactly like Brother's filter (see src/halftone.c).
 CFLAGS   ?= -O2 -g
 WARN     := -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wformat=2 -Wstrict-prototypes \
             -Wmissing-prototypes -Wvla -Wno-deprecated-declarations
@@ -29,12 +27,16 @@ else
 ARCHS    ?=
 PLATFORM := -D_XOPEN_SOURCE=700
 HARDEN   += -D_FORTIFY_SOURCE=3 -fPIE
-LDFLAGS  += -pie -Wl,-z,relro,-z,now
-LDLIBS   += -lm
+override LDFLAGS += -pie -Wl,-z,relro,-z,now
+override LDLIBS += -lm
 endif
+# -ffp-contract=off: no fused multiply-add, so the grey conversion rounds
+# exactly like Brother's filter (see src/halftone.c).
 BASE     := -std=c11 $(WARN) -ffp-contract=off $(PLATFORM) -DDRIVER_VERSION='"$(VERSION)"'
-CFLAGS   += $(ARCHS) $(BASE) $(HARDEN)
-LDLIBS   += -lcups
+# override: a CFLAGS given on the command line adds to these instead of
+# dropping them
+override CFLAGS += $(ARCHS) $(BASE) $(HARDEN)
+override LDLIBS += -lcups
 
 PKG_ID   := io.github.rolandzeiner.hl3070cw-driver
 
@@ -55,7 +57,8 @@ endif
 # Checks without Brother's data: the filter with sanitizers and without
 # Brother's paths, on made-up tiles and tables (tools/selftest.py).
 # AddressSanitizer cannot start on Raspberry Pi OS (its kernel has a 39-bit
-# address space); there: make check SANITIZE=undefined. CI runs both.
+# address space); there: make check SANITIZE=undefined. CI runs the default,
+# both sanitizers, on a Mac and on Linux x86_64 and arm64.
 SANITIZE    ?= address,undefined
 CHECK_FLAGS := -O1 -g -fsanitize=$(SANITIZE) -fno-sanitize-recover=all -fno-omit-frame-pointer $(BASE) \
                -DBROTHER_DIR='"/nonexistent"' -DBROTHER_LUT='"inf/lut"' -DBROTHER_FILTER='"lpd/filter"' \
@@ -144,7 +147,7 @@ $(PKG): $(BIN) LICENSE Makefile ppd/hl3070cw-native.ppd ppd/hl3070cw-postscript.
 	  --package-path build/pkg --version $(VERSION) $(PKG)
 	rm build/pkg/driver.pkg
 
-# Linux release package: the filter, both PPDs and the installer. Built on
+# Linux release package: the filter, the PPDs (siblings' included) and the installer. Built on
 # Debian 12, so it also runs on newer distributions (CI does, and tests it).
 DIST_ARCH := $(subst aarch64,arm64,$(shell uname -m))
 DIST_NAME := HL3070CW-Driver-$(VERSION)-linux-$(DIST_ARCH)

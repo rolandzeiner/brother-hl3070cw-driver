@@ -1,5 +1,6 @@
 /*
- * Careful file access for --extract-brother-data, which runs as root.
+ * Careful file access for --extract-brother-data, which runs as root, and
+ * for reading Brother's filter at print time (fs_read_path).
  *
  * Folders are handed around as open descriptors and opened one level at a
  * time without following symlinks, so a path cannot lead somewhere else

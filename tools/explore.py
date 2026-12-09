@@ -1,6 +1,6 @@
 """Collect Brother's encodings (both methods) for hand-made 1-bit rows.
 
-    python3 -I tools/explore.py   # edits the CASES list below
+    python3 -I tools/explore.py "[4095, 0, 1365]" ...   # each argument: one row as 12-pixel units
 """
 from __future__ import annotations
 import collections, os, struct, sys, tempfile

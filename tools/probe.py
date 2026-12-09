@@ -1,7 +1,7 @@
 """Feed a synthetic page through Brother's filter and show what comes out.
 
-    python3 -I tools/probe.py 'pixels=[(0,0)]'
-    python3 -I tools/probe.py 'rows={10: bits}' --options BRMonoColor=Mono
+    python3 -I tools/probe.py "{'pixels': [(0, 0)]}"
+    python3 -I tools/probe.py "{'rects': [(0, 10, 100, 1)]}" --options BRMonoColor=Mono
 
 The spec is a Python dict literal with optional keys:
   pixels: list of (x, y) black pixels

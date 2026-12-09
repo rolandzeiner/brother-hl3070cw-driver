@@ -1,7 +1,7 @@
 """Comparison of this driver's filter with Brother's filter.
 
     python3 -I tools/jobcheck.py            # all cases
-    python3 -I tools/jobcheck.py --case grey --keep
+    python3 -I tools/jobcheck.py --case grey --keep build/jobcheck
 
 Brother's filter output varies from run to run in two ways that come from
 uninitialised memory in it: about one job in five uses compression method 4
@@ -209,7 +209,8 @@ def cases():
     yield "fine colour Vivid, Improve Gray off", "A6", [page_patches("A6", edge_colours(400))], f"BRMonoColor=FullColor BRColorMatching=Vivid BRGray=OFF {F}", {}
     yield "fine colour None, Toner Save", "A6", [page_patches("A6", edge_colours(400))], f"BRMonoColor=FullColor BRColorMatching=None TonerSaveMode=ON {F}", {}
     yield "fine colour Auto, greys", "A6", [page_patches("A6", [(g, g, g) for g in range(256)])], f"BRMonoColor=Auto {F}", {}
-    # added in 0.4.1, after all others so the inputs above stay the same
+    # new cases go last: rng and crng are shared, so a case put in between
+    # changes the inputs of the cases after it (tests/fixtures.sha256)
     yield "enhance black colour", "A6", [page_patches("A6", edge_colours(300))], "BRMonoColor=FullColor BREnhanceBlkPrt=ON", {}
     yield "enhance black Auto, Improve Gray off", "A6", [page_patches("A6", edge_colours(200))], "BRMonoColor=Auto BREnhanceBlkPrt=ON BRGray=OFF", {}
     yield "enhance black in Mono", "A6", [page_dot("A6")], "BRMonoColor=Mono BREnhanceBlkPrt=ON", {}
@@ -217,10 +218,10 @@ def cases():
     yield "secure print Mono", "A6", [page_dot("A6")], "BRMonoColor=Mono job-password=1234", {"_title": "Payslips November.pdf", "_user": "roland"}
     yield "secure print colour, enhance black", "A6", [page_patches("A6", edge_colours(200))], "BRMonoColor=Auto BREnhanceBlkPrt=ON job-password=0042", {}
     yield "secure print Fine", "A6", [page_random_bw("A6", seed=9, nrows=60)], f"BRMonoColor=Mono job-password=9870 {F}", {}
-    # added for 0.5.2: custom paper
+    # custom paper
     for size in rw.CUSTOM_SIZES:
         yield f"custom paper {size[7:]}", size, [page_dot(size)], f"BRMonoColor=Mono PageSize={size}", {}
-    # added for 1.0.0: pure black is black toner only, also with Improve Gray off
+    # pure black is black toner only, also with Improve Gray off
     yield "black content, Improve Gray off", "A6", [page_random_bw("A6", seed=10, nrows=80)], "BRMonoColor=FullColor BRGray=OFF", {}
     yield "black and near-blacks, Vivid, Improve Gray off", "A6", [page_patches("A6", [(0, 0, 0), (1, 1, 1), (0, 0, 1), (1, 0, 0)] * 30)], "BRMonoColor=FullColor BRColorMatching=Vivid BRGray=OFF", {}
     yield "fine black content, Improve Gray off", "A6", [page_random_bw("A6", seed=11, nrows=60)], f"BRMonoColor=Auto BRGray=OFF {F}", {}
@@ -238,7 +239,7 @@ def same_output(options: str, brother: bytes, ours: bytes) -> tuple[bool, str]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--case", help="only cases whose name contains this")
-    ap.add_argument("--keep", action="store_true", help="keep both outputs in the scratch dir")
+    ap.add_argument("--keep", metavar="DIR", help="directory to keep both outputs in")
     ap.add_argument("--real", action="store_true", help="also check real documents rendered by macOS")
     a = ap.parse_args()
     if not os.path.exists(OURS):
@@ -265,8 +266,10 @@ def main() -> int:
             if not ok:
                 print("     " + first_difference(b, o))
             if a.keep:
-                open(os.path.join(td, f"{name}.brother.prn"), "wb").write(b)
-                open(os.path.join(td, f"{name}.ours.prn"), "wb").write(o)
+                os.makedirs(a.keep, exist_ok=True)
+                for who, data in (("brother", b), ("ours", o)):
+                    with open(os.path.join(a.keep, f"{name}.{who}.prn"), "wb") as f:
+                        f.write(data)
         if a.real and not a.case:
             for size, opts in (("A4", "BRMonoColor=Mono"), ("Letter", "BRMonoColor=Mono"), ("A5", "BRMonoColor=Mono"),
                                ("A4", f"BRMonoColor=Mono {fineimage.FINE}")):

@@ -11,7 +11,6 @@ from typing import Callable, Iterable
 
 # Page sizes in points (width, height) and the PPD name the Brother filter expects.
 PAGE_SIZES = {
-    # name in the Brother PPD: (width, height) in points
     "A4": (595, 842), "Letter": (612, 792), "Legal": (612, 1008), "Executive": (522, 756),
     "A5": (420, 595), "A5Rotated": (595, 420), "A6": (297, 420), "ISOB5": (499, 709),
     "ISOB6": (355, 499), "B5": (516, 729), "B6": (363, 516), "EnvDL": (312, 624),

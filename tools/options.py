@@ -17,7 +17,7 @@ import oracle  # noqa: E402
 import pxl  # noqa: E402
 import rasterwrite as rw  # noqa: E402
 
-# PPD option -> {value: raster header fields the PPD's setpagedevice code sets}
+# MediaType choice -> the cupsMediaType its setpagedevice code sets
 MEDIA_TYPES = {"Plain": 0, "Thin": 1, "Thick": 2, "Thicker": 3, "BOND": 6, "Env": 7,
                "EnvThin": 8, "EnvThick": 9, "Recycled": 5, "Label": 11, "PostCard": 10}
 

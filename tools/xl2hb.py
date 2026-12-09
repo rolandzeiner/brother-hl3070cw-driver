@@ -15,7 +15,7 @@ Band:
 Line data, method 2 (units packed as bit fields) and method 4 (units in whole bytes):
   1rrr.. + unit           repeat unit (r+1) times; r = max adds an extension byte
   01rr.. + units          literal units
-  00rr..                  copy units from the line above
+  00rr..                  copy units from COPY_DISTANCE units back in the same line
 """
 
 from __future__ import annotations
@@ -99,7 +99,7 @@ def rep_bits_for(method: int, unit: int) -> int:
     raise FormatError(f"unknown method {method}")
 
 
-def decode_line(data: bytes, method: int, unit: int, nunits: int, prev: list[int], trace: list | None = None,
+def decode_line(data: bytes, method: int, unit: int, nunits: int, trace: list | None = None,
                 copy_distance: int | None = None) -> list[int]:
     out: list[int] = []
     rep_bits = rep_bits_for(method, unit)
@@ -162,7 +162,6 @@ def decode_band(data: bytes, trace: bool = False, copy_distance: int | None = No
     nunits = -(-width_bits // unit)
     p = 12
     prev_len = 0
-    prev = [0] * nunits
     rows = []
     traces = []
     for _ in range(nrows):
@@ -173,10 +172,9 @@ def decode_band(data: bytes, trace: bool = False, copy_distance: int | None = No
         line = data[p : p + ln]
         p += (ln + 3) & ~3
         tr: list = []
-        units = decode_line(line, method, unit, nunits, prev, tr if trace else None, copy_distance)
+        units = decode_line(line, method, unit, nunits, tr if trace else None, copy_distance)
         traces.append(tr)
         rows.append(units_to_bits(units, unit, width_bits))
-        prev = units
         prev_len = ln
     pl, nxt = struct.unpack_from(">HH", data, p)
     if pl != prev_len or nxt != 0 or p + 5 != len(data):

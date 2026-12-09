@@ -1,9 +1,9 @@
 #!/bin/bash
 # Installer package: runs as root after the files are in place.
 # Copies Brother's data for the native driver (a complete copy from an earlier
-# installation is kept if that fails), or removes the native PPD when there is
-# no data (the PostScript PPD works without it), and gives printers that
-# already use this driver the new PPD.
+# installation is kept if that fails); add-brother-data.sh then puts in the
+# native PPDs, or takes them out when there is no data (the PostScript PPD works
+# without it); printers that already use this driver get the new PPD.
 # Written for macOS's /bin/bash 3.2. Always exits 0: a problem here must not
 # make Installer report a failed installation when a usable driver is in place.
 set -uo pipefail
@@ -46,11 +46,11 @@ copy_brother_data() {
     return 1
 }
 
-# A printer keeps its own copy of the PPD from the day it was added, so a new
-# version's options (Print Quality came with 0.4.0) would not show up. Every
-# printer that uses one of this driver's PPDs gets the new file. The PPD is
-# named as a model, not handed over as a file: only then does CUPS carry the
-# printer's saved defaults (Color / Mono, paper size ...) over.
+# A printer keeps its own copy of the PPD from the day it was added, so options
+# a new version adds would not show up. Every printer that uses one of this
+# driver's PPDs gets the new file. The PPD is named as a model, not handed
+# over as a file: only then does CUPS carry the printer's saved defaults
+# (Color / Mono, paper size ...) over.
 refresh_queues() {
     local ppd nick model queue out src
     for ppd in "$QUEUE_PPDS"/*.ppd; do
@@ -65,7 +65,7 @@ refresh_queues() {
             fi
         done
         [[ -n $model ]] || continue
-        [[ -f $model ]] || continue # the native PPD was removed above
+        [[ -f $model ]] || continue # no data: add-brother-data.sh took the native PPDs out
         queue=${ppd##*/}
         queue=${queue%.ppd}
         if out=$(/usr/sbin/lpadmin -p "$queue" -m "${model#/}" 2>&1); then

@@ -1,5 +1,6 @@
 /*
- * Careful file access for --extract-brother-data, which runs as root.
+ * Careful file access for --extract-brother-data, which runs as root, and
+ * for reading Brother's filter at print time (fs_read_path).
  *
  * Nothing here checks a path and then opens it: every check is made on the
  * descriptor that is used afterwards.
@@ -17,7 +18,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#define MAX_FILE (64 << 20) /* Brother's largest file, its filter, has 3 MB */
+#define MAX_FILE (64 << 20) /* Brother's largest file, its macOS filter, has 5.6 MB */
 
 #define DIR_FLAGS (O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
 /* O_NONBLOCK: a FIFO or device in place of a file cannot make the installer hang */

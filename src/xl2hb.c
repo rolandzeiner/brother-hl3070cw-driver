@@ -47,7 +47,7 @@ void xl_buf_free(xl_buf *b) {
 
 /* ---- line encoder --------------------------------------------------------- */
 
-#define BAND_LIMIT 27000 /* a new band starts once a band holds this many bytes */
+#define BAND_LIMIT 27000 /* a new band starts once a band, its 12-byte header included, holds this many bytes */
 
 typedef struct {
   xl_buf *out;

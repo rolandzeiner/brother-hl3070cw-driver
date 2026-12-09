@@ -62,7 +62,8 @@ int color_table_load(color_table *t, const char *path) {
 
 /* Find "HL-30xxC <mode> ImpGray=<ON|OFF> Ver... <match>" followed by its zero
  * terminator; the table starts right after the zero. The last occurrence is
- * used (the x86_64 slice; both slices hold identical tables). */
+ * used (in Brother's macOS filter, the i386 slice; both slices hold identical
+ * tables). */
 static const uint8_t *find_table(const uint8_t *d, size_t len, const char *mode, int improve_gray,
                                  const char *match) {
   char head[64];

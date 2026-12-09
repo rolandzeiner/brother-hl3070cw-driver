@@ -17,8 +17,9 @@
 #                     so it stays the same across restarts (AirPrint clients
 #                     and an Avahi service file identify the printer by it)
 #   PRINTER_COLOR     yes, or no while a colour toner is empty: clients then
-#                     see a black-and-white printer and every job prints in
-#                     Mono (default yes)
+#                     see a black-and-white printer, and what they choose
+#                     prints in Mono; a job that names BRMonoColor itself
+#                     gets what it names (default yes)
 #   WEB_FROM          IP addresses or networks (CIDR) that may use the web
 #                     interface and its administration, e.g. a reverse proxy
 #                     that does the login; the web interface needs no CUPS
@@ -164,7 +165,8 @@ safe() {
 
 configure_cups() {
     local listen=$1 allow=$2 web=$3 loglevel=$4 a
-    # /etc/cups is an empty tmpfs: start from the configuration the package installed
+    # /etc/cups is an empty tmpfs: start from the image's copy of CUPS's
+    # configuration, as lock-down-cups.sh left it
     cp -a "$CUPS_TEMPLATE/." /etc/cups/
     printf '%s\n' "$web" >/etc/cups/web-from # read by the web gate
     chmod 644 /etc/cups/web-from
@@ -183,7 +185,7 @@ configure_cups() {
             '# only, readable by root and never returned to clients' \
             'PreserveJobHistory 86400' \
             'PreserveJobFiles No' \
-            '# a held job waits a day at most: the spool is in memory' \
+            '# a job held indefinitely waits a day at most: the spool is in memory' \
             'MaxHoldTime 86400' \
             '# AirPrint is announced by the host'"'"'s Avahi (docker/README.md), not by CUPS' \
             'Browsing No' \
@@ -229,7 +231,9 @@ configure_cups() {
         local operators='@SYSTEM'
         # Administration from the web interface: its programs prove to be "lp" with
         # the socket's peer credentials, which web-gate lets them do for WEB_FROM
-        # alone. Nothing outside the container can reach that socket.
+        # alone. Nothing outside the container can reach that socket. The filters
+        # run as lp too: with WEB_FROM set, a filter that is taken over can
+        # administer as well (docker/README.md, Who may do what).
         [[ -z $web ]] || operators='@SYSTEM lp'
         printf '%s\n' \
             '<Policy default>' \
@@ -241,7 +245,8 @@ configure_cups() {
             '  <Limit Create-Job Print-Job Print-URI Validate-Job>' \
             '    Order deny,allow' \
             '  </Limit>' \
-            '  # by the user name the client sends: what AirPrint needs, nothing that shows or changes a job' \
+            '  # by the user name the client sends, which any client can claim: what AirPrint' \
+            '  # needs; nothing that shows a document or changes a job'"'"'s settings or PIN' \
             '  <Limit Send-Document Send-URI Hold-Job Release-Job Create-Job-Subscription Renew-Subscription Cancel-Subscription Get-Notifications Cancel-Current-Job Suspend-Current-Job Resume-Job Cancel-My-Jobs Close-Job>' \
             '    Require user @OWNER @SYSTEM' \
             '    Order deny,allow' \
@@ -315,7 +320,8 @@ setup_printer() {
     ppd=/tmp/print-server.ppd
     cp "/usr/share/ppd/hl3070cw/$ppdname.ppd" "$ppd"
     if [[ $colour == no ]]; then
-        # a black-and-white printer for the clients, and Mono whatever they ask for
+        # a black-and-white printer for the clients, Mono by default and in every
+        # preset (a job that names BRMonoColor itself still gets what it names)
         sed -i -e 's/^\*ColorDevice: .*/*ColorDevice: False/' -e 's/^\*DefaultBRMonoColor: .*/*DefaultBRMonoColor: Mono/' \
             -e '/^\*APPrinterPreset /s/\*BRMonoColor [A-Za-z]*/*BRMonoColor Mono/' "$ppd"
     fi

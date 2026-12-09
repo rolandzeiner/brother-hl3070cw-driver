@@ -1,4 +1,4 @@
-"""Black-box fit of Brother's colour interpolation weights (run with: uv run --no-project --with scipy --with numpy python tools/<this>.py <repo> <data dir>). Data: JSON from tools/measure_color.py."""
+"""Black-box fit of Brother's colour interpolation weights (run with: uv run --no-project --with scipy --with numpy python tools/<this>.py <repo> <data dir>). Data: random3d.json, edges.json and ramps.json in <data dir>, levels measured with measure() in tools/measure_color.py (the script that saved them is not in the repo)."""
 import sys, json, itertools
 sys.path.insert(0, sys.argv[1] + "/tools")
 import colortables as ct

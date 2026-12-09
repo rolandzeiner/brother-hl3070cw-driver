@@ -103,7 +103,7 @@ def make_data(path: str, fine: bool = True) -> None:
             with open(os.path.join(path, f"capt-{plane}{ts}_cache08.bin"), "wb") as f:
                 f.write(b"BRCD1\0" + struct.pack("<HH", fw * 8, fh) + body)
     # the first two nodes alike: 0 to 16 in a channel is solid toner, so the
-    # near-black of colour_ink() prints solid C, M and Y (pure black is K only)
+    # near-black COLOUR_INK prints solid C, M and Y (pure black is K only)
     node = [min(255, max(0, 16 * i - 16)) for i in range(17)]
     table = bytearray()
     for r in node:

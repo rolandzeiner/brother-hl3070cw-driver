@@ -16,8 +16,8 @@
 #define BRCD_MAX_SIDE 512
 
 typedef struct {
-  unsigned w, h;     /* tile size in pixels */
-  unsigned stride;   /* bytes per tile row */
+  unsigned w, h;     /* tile size in pixels; in Fine files w counts bits, 8 per pixel */
+  unsigned stride;   /* bytes per tile row; in Fine files also the width in pixels */
   size_t tile;       /* bytes per tile */
   int fine;          /* "BRCD1": one byte per pixel (4-bit value), else 1 bit */
   uint8_t *body;     /* 256 tiles, index = toner level */

@@ -3,8 +3,10 @@
     python3 -I tests/add-brother-data.py [HELPER]
 
 macOS. Runs a copy of the helper on folders in a temporary folder, with a
-stand-in for sudo that first tampers with everything the user can write to.
-Root must never be given such a path. Nothing runs as root, nothing is installed.
+stand-in for sudo that records every command root is given and first swaps
+the files directly in the helper's work folder for links to a secret. Root must
+never be given a path the user can change. Nothing runs as root, nothing is
+installed.
 Exit status: 0 = passed, 1 = failed.
 """
 

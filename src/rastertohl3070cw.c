@@ -1,5 +1,6 @@
 /*
- * rastertohl3070cw: CUPS filter for the Brother HL-3070CW.
+ * rastertohl3070cw: CUPS filter for the Brother HL-3070CW and the nine printers
+ * with its engine (SIBLINGS in tools/genppd.py).
  *
  *   rastertohl3070cw job-id user title copies options [file]
  *   rastertohl3070cw --extract-brother-data [--unpacked]
@@ -13,9 +14,11 @@
  * same dots as Brother's filter with a close model of its compression (see
  * docs/FORMAT.md).
  *
- * The halftone tiles, colour tables and ICC profiles are Brother's data. They
- * are read from the driver's data folder (filled from Brother's installed
- * driver by --extract-brother-data) or straight from Brother's installation.
+ * The halftone tiles, colour tables and ICC profiles are Brother's data,
+ * copied into the driver's data folder by --extract-brother-data from
+ * Brother's installed driver or its package (--unpacked). Tiles and tables
+ * are read from there, else straight from Brother's installation; the
+ * profiles are only for macOS's colour matching.
  *
  * Options are taken from the job's options (argv[5]) first and otherwise
  * from the page header, where this driver's PPD puts them:
@@ -81,7 +84,8 @@
 #endif
 #endif
 #define DRIVER_DATA_DIR DRIVER_DIR "/data"
-/* inside a folder only root can enter: see install-linux.sh */
+/* inside a folder only root can enter (mode 700), made by the scripts that
+ * pass --unpacked */
 #define DRIVER_PACKAGE_DIR DRIVER_DIR "/unpack/package"
 #define BROTHER_FILTER_PATH BROTHER_DIR "/" BROTHER_FILTER
 #ifdef __APPLE__
@@ -339,9 +343,9 @@ static int load_table(color_table *t, int matching, int improve_gray, int fine) 
   return -1;
 }
 
-/* Whether the Fine dither files and colour table for this job are there. An
- * installation made before Fine was supported has none, and gets them only
- * when the installer runs again while Brother's driver is installed. */
+/* Whether the Fine dither files and colour table for this job are there. The
+ * data copy can lack them (see copy_brother_files); copying Brother's data
+ * again, from its installed driver or its package, adds them. */
 static int have_fine_data(int toner_save, int colour, int matching, int improve_gray) {
   static const char planes[] = "kcmy";
   char path[1024];
@@ -426,8 +430,9 @@ static int copy_brother_files(int from, int to, int lpr) {
     filter = LPR_FILTER;
   }
 #endif
-  /* The 600 dpi files are needed; without the Fine ones the driver still
-   * works and prints Fine jobs in Normal quality. */
+  /* The 600 dpi files and all twelve colour tables are needed; without the
+   * Fine dither files and the profiles the driver still works and prints Fine
+   * jobs in Normal quality. */
   int failed = 0, fine_missing = 0;
   char path[1024];
   static const char planes[] = "kcmy";
@@ -467,7 +472,8 @@ static int copy_brother_files(int from, int to, int lpr) {
   return failed;
 }
 
-/* Runs as root from the installers: see src/fsutil.h for the safeguards. */
+/* Runs as root from the installers, add-brother-data.sh and the print
+ * server's entrypoint: see src/fsutil.h for the safeguards. */
 static int extract_brother_data(int unpacked) {
   umask(022); /* the files must stay readable for CUPS (lp) */
   int lpr;

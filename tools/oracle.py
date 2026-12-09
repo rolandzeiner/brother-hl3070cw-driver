@@ -2,7 +2,7 @@
 
 Needs the Brother HL-3070CW macOS driver installed and Rosetta 2. This is the
 one piece of the toolchain that stops working once Rosetta is gone, which is why
-its outputs are kept as fixtures under tests/fixtures/.
+checksums of its outputs are kept in tests/fixtures.sha256 (tools/fixtures.py).
 """
 
 from __future__ import annotations

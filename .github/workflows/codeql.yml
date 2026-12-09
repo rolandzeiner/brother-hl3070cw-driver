@@ -30,7 +30,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # the filter links against macOS's libcups, so it is built on a Mac
+          # built on a Mac: only there is the macOS-only code (colour profiles,
+          # Brother's Linux package on a Mac) compiled, and so scanned
           - language: c-cpp
             build-mode: manual
             os: macos-latest
