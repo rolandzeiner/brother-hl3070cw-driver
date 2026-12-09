@@ -26,10 +26,7 @@ main() {
     src=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
     [[ -f $tarball ]] || die "$tarball does not exist"
 
-    export DEBIAN_FRONTEND=noninteractive
-    apt-get update -qq
-    apt-get install -y -qq --no-install-recommends cups cups-client cups-bsd cups-filters ghostscript poppler-utils \
-        fonts-dejavu-core libarchive-tools python3 >/dev/null 2>&1 || die "cannot install CUPS"
+    install_cups
 
     WORK=$(mktemp -d)
     tar -xzf "$tarball" -C "$WORK"
@@ -79,6 +76,23 @@ main() {
         [[ ! -e $left ]] || fail "uninstall left $left"
     done
     printf 'OK   uninstalled\n'
+}
+
+# CUPS from the distribution's mirror, which CI's x86 runners sometimes cannot
+# reach for a moment: three tries, and apt's own words when the last one fails
+install_cups() {
+    local try out
+    export DEBIAN_FRONTEND=noninteractive
+    for try in 1 2 3; do
+        if out=$(apt-get update -qq 2>&1 &&
+            apt-get install -y -qq --no-install-recommends cups cups-client cups-bsd cups-filters ghostscript \
+                poppler-utils fonts-dejavu-core libarchive-tools python3 2>&1); then
+            return 0
+        fi
+        ((try == 3)) || sleep 15
+    done
+    printf '%s\n' "$out" | tail -n 20 >&2
+    die "cannot install CUPS"
 }
 
 make_packages() {
