@@ -226,7 +226,9 @@ native driver the print server turns colour and quality into the driver's option
 | Best | Mono, Fine quality | Auto, Fine quality |
 
 Colour means Brother's Auto: the printer decides per page. A job that chooses neither prints with
-the defaults. With `PRINTER_COLOR=no` every row prints in Mono. Enhance Black Printing has no
+the defaults. To keep colour available but have black and white as the default, set
+`PRINTER_OPTIONS=print-color-mode-default=monochrome`: a Mac (added in System Settings) and
+Linux then preselect black and white, and a job that chooses nothing prints in Mono. With `PRINTER_COLOR=no` every row prints in Mono. Enhance Black Printing has no
 standard equivalent; set it for everyone with `PRINTER_OPTIONS=BREnhanceBlkPrt=ON` (it applies to
 colour jobs).
 
