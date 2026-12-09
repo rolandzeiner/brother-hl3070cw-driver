@@ -25,10 +25,14 @@ RUN cc -O2 -std=c11 -D_XOPEN_SOURCE=700 -Wall -Wextra -Werror -fstack-protector-
       -fPIE -pie -Wl,-z,relro,-z,now -o build/web-gate web-gate.c
 
 FROM debian:${DEBIAN}
+ARG DEBIAN_FRONTEND=noninteractive
 # CUPS (scheduler, PPD lister, socket backend) and the filters that turn PDF,
 # text and images into page rasters; bsdtar unpacks Brother's .rpm (dpkg-deb,
 # for a .deb, is part of the base). No recommends: no Avahi, no other drivers.
+# The upgrade first: the base image can be weeks older than Debian's fixes for
+# what it holds (libc, for one).
 RUN apt-get update \
+ && apt-get upgrade -y \
  && apt-get install -y --no-install-recommends cups cups-client cups-filters ghostscript poppler-utils \
       libarchive-tools \
  && rm -rf /var/lib/apt/lists/* \

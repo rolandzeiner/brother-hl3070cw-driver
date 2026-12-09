@@ -17,7 +17,7 @@ services:
     pull_policy: never
     init: true
     read_only: true
-    tmpfs: [/etc/cups, /run, /tmp, /var/spool/cups, /var/cache/cups, /var/log/cups, /usr/share/hl3070cw-native]
+    tmpfs: [/etc/cups, /run, /tmp, "/var/spool/cups:size=512m", /var/cache/cups, /var/log/cups, /usr/share/hl3070cw-native]
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID, KILL, NET_BIND_SERVICE]
     security_opt: [no-new-privileges=true]

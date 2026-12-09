@@ -55,7 +55,7 @@ services:
     network_mode: host
     init: true
     read_only: true
-    tmpfs: [/etc/cups, /run, /tmp, /var/spool/cups, /var/cache/cups, /var/log/cups, /usr/share/hl3070cw-native]
+    tmpfs: [/etc/cups, /run, /tmp, "/var/spool/cups:size=512m", /var/cache/cups, /var/log/cups, /usr/share/hl3070cw-native]
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID, KILL, NET_BIND_SERVICE]
     security_opt: [no-new-privileges=true]
@@ -90,6 +90,8 @@ The container is set up from these settings at every start and keeps everything 
 
 - Changes made in the web interface last until the next restart.
 - A restart loses the jobs that are still waiting.
+- Waiting jobs take up to 512 MB of memory, set by `size=512m` at `/var/spool/cups`. A larger
+  document is refused. A job on hold is cancelled after a day.
 - A finished job stays listed for a day, without its document: iPhones send a job again when it
   disappears from the list right after printing.
 - A failed job keeps its document until it is cancelled or the container restarts. Send it again
@@ -108,8 +110,8 @@ The container is set up from these settings at every start and keeps everything 
 
 Put only networks you trust into `ALLOW_FROM`:
 
-- CUPS does not check the user name a client gives. A client can hold or release a job under
-  somebody else's name.
+- CUPS does not check the user name a client gives. Under somebody else's name, a client can hold
+  or release their job, or add a document to it while it is still being sent.
 - With the native driver, the printer gets only what the driver made of the pages. A job in a
   format the server does not know, or one sent as raw data, is refused. With the PostScript driver,
   a client's PostScript goes to the printer as it is, including any printer commands in it.
@@ -117,14 +119,20 @@ Put only networks you trust into `ALLOW_FROM`:
   prevent that, put the printer in a network that only the print server can reach.
 - There are no banner pages (cover pages): a job that asks for one is refused. Clients fetch their
   job notifications from the server, as AirPrint does; the server sends none to other addresses.
+  The notifications carry each job's title, which the list of jobs hides, so a client can read the
+  titles of other people's jobs there.
+- The programs that convert documents (Ghostscript and others) run as the user `lp`, like the web
+  interface's programs. A document that takes over one of them can read the other waiting
+  documents and, with `WEB_FROM` set, also change the printer until the next restart.
 - The server answers to any host name, so a web page opened on an allowed computer may be able to
   print or cancel jobs.
 - Nothing is encrypted between client, server and printer, the Secure Print PIN included. The job's
   record keeps the PIN in the container's memory, readable only by root, and CUPS does not return it
   to clients.
 - With `network_mode: host`, programs on the server's machine count as allowed to print and cancel.
-  They can't administer. Whoever controls that machine or its Docker can do everything and can see
-  a PIN while the job prints.
+  They can't administer. Whoever controls that machine or its Docker can do everything.
+- While a job is converted, its Secure Print PIN is on the command lines of the programs that
+  convert it. Every user of the server's machine can see it there, with `ps` for example.
 
 ## Web interface behind a reverse proxy
 

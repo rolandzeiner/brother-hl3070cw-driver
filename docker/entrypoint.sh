@@ -183,6 +183,8 @@ configure_cups() {
             '# only, readable by root and never returned to clients' \
             'PreserveJobHistory 86400' \
             'PreserveJobFiles No' \
+            '# a held job waits a day at most: the spool is in memory' \
+            'MaxHoldTime 86400' \
             '# AirPrint is announced by the host'"'"'s Avahi (docker/README.md), not by CUPS' \
             'Browsing No' \
             'BrowseLocalProtocols none' \
@@ -232,7 +234,8 @@ configure_cups() {
         printf '%s\n' \
             '<Policy default>' \
             '  JobPrivateAccess default' \
-            '  JobPrivateValues default' \
+            '  # the file name a client sends along, which CUPS'"'"'s list leaves out' \
+            '  JobPrivateValues default document-name-supplied' \
             '  SubscriptionPrivateAccess default' \
             '  SubscriptionPrivateValues default' \
             '  <Limit Create-Job Print-Job Print-URI Validate-Job>' \

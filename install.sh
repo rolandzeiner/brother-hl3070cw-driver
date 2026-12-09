@@ -185,7 +185,8 @@ check_source() {
     local path=$1 owner mode
     owner=$("$STAT" -f %u -- "$path") || die "cannot check $path"
     mode=$("$STAT" -f %Lp -- "$path") || die "cannot check $path"
-    if [[ $owner != "$(/usr/bin/id -u)" && $owner != 0 ]]; then
+    # the caller, also under sudo (as install-linux.sh does)
+    if [[ $owner != "${SUDO_UID:-$(/usr/bin/id -u)}" && $owner != 0 ]]; then
         die "$path belongs to another user; refusing to install it as root"
     fi
     if ((8#$mode & 8#022)); then

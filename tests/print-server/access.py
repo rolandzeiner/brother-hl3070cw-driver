@@ -204,7 +204,8 @@ def wait_for_server(way) -> None:
 
 
 def new_job(way=CLIENT) -> int:
-    reply = ipp(way, PRINT, user="alice", data=SECRET, attrs=[("mime", "document-format", "application/postscript")],
+    reply = ipp(way, PRINT, user="alice", data=SECRET, attrs=[("mime", "document-format", "application/postscript"),
+                ("name", "job-name", "SECRET-TITLE"), ("name", "document-name", "SECRET-FILE.ps")],
                 job_attrs=[("keyword", "job-hold-until", "indefinite")])
     check(done(reply), f"printing from an allowed address refused: {reply[:2]}")
     return reply[2].get("job-id", [0])[0]
@@ -327,6 +328,10 @@ def clients() -> None:
     no_admin(CLIENT, "client")
     no_owner_tricks(CLIENT, "client", job, failed)
     no_owner_tricks(PROXY, "proxy over IPP", job, failed)
+    for user in (None, "mallory"):
+        for op, extra in ((JOB_ATTRS, {"job": job}), (GET_JOBS, {})):
+            seen = json.dumps(ipp(CLIENT, op, user=user, attrs=[("keyword", "requested-attributes", "all")], **extra)[2])
+            check("SECRET-" not in seen, f"client as {user}: sees another user's job title or file name")
     no_admin(PROXY, "proxy over IPP")
     no_forms(CLIENT, "client", job)
     check(state() == before and not paused(), f"a client changed the printer: {before} -> {state()}")

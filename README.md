@@ -528,11 +528,12 @@ printer with every job, and the connection to the printer is not encrypted. Use 
 network you trust.
 
 A Secure Print PIN keeps a printout from people at the printer, not from people who can read the
-network or use your computer. It travels to the printer unencrypted like the rest of the job. When a
-job fails, CUPS writes the job's settings, the PIN included, into its log file
-`/var/log/cups/error_log`. Every user of a Mac can read that file; on Debian and Ubuntu, root and
-members of the `adm` group can. The Docker print server switches this logging off, unless you set
-its `LOG_LEVEL` to `debug`.
+network or use your computer. It travels to the printer unencrypted like the rest of the job. While
+the job is converted, the PIN is on the command lines of CUPS's programs, where every user of the
+computer can see it. When a job fails, CUPS writes the job's settings, the PIN included, into its
+log file `/var/log/cups/error_log`. Every user of a Mac can read that file; on Debian and Ubuntu,
+root and members of the `adm` group can. The Docker print server switches this logging off, unless
+you set its `LOG_LEVEL` to `debug`.
 
 To report a security problem, see [SECURITY.md](SECURITY.md).
 
