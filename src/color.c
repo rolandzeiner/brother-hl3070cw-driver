@@ -166,4 +166,10 @@ void color_convert(const color_table *t, const uint8_t rgb[3], uint8_t out[4]) {
     long v = (acc[p] + 2048) >> 12;
     out[to_out[p]] = (uint8_t)(v < 0 ? 0 : v > 255 ? 255 : v);
   }
+  /* Pure black is black toner only. The Improve Gray off tables put colour
+     under it at node 0,0,0; Brother's filter clears it for that one input, with
+     every colour matching and at 600 dpi and Fine alike (1,1,1 or 0,0,1 keep
+     the table's colour). */
+  if (rgb[0] == 0 && rgb[1] == 0 && rgb[2] == 0)
+    out[1] = out[2] = out[3] = 0;
 }

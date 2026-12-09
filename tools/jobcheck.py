@@ -220,6 +220,10 @@ def cases():
     # added for 0.5.2: custom paper
     for size in rw.CUSTOM_SIZES:
         yield f"custom paper {size[7:]}", size, [page_dot(size)], f"BRMonoColor=Mono PageSize={size}", {}
+    # added for 1.0.0: pure black is black toner only, also with Improve Gray off
+    yield "black content, Improve Gray off", "A6", [page_random_bw("A6", seed=10, nrows=80)], "BRMonoColor=FullColor BRGray=OFF", {}
+    yield "black and near-blacks, Vivid, Improve Gray off", "A6", [page_patches("A6", [(0, 0, 0), (1, 1, 1), (0, 0, 1), (1, 0, 0)] * 30)], "BRMonoColor=FullColor BRColorMatching=Vivid BRGray=OFF", {}
+    yield "fine black content, Improve Gray off", "A6", [page_random_bw("A6", seed=11, nrows=60)], f"BRMonoColor=Auto BRGray=OFF {F}", {}
 
 
 def same_output(options: str, brother: bytes, ours: bytes) -> tuple[bool, str]:

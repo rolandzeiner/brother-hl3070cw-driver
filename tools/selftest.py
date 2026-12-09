@@ -102,7 +102,9 @@ def make_data(path: str, fine: bool = True) -> None:
                                   else 2 * (1 + (level - t) // 8) for t in row)
             with open(os.path.join(path, f"capt-{plane}{ts}_cache08.bin"), "wb") as f:
                 f.write(b"BRCD1\0" + struct.pack("<HH", fw * 8, fh) + body)
-    node = [min(255, 16 * i) for i in range(17)]
+    # the first two nodes alike: 0 to 16 in a channel is solid toner, so the
+    # near-black of colour_ink() prints solid C, M and Y (pure black is K only)
+    node = [min(255, max(0, 16 * i - 16)) for i in range(17)]
     table = bytearray()
     for r in node:
         for g in node:
@@ -148,11 +150,15 @@ def planes(raw: bytes, fine: bool) -> dict:
     return out
 
 
-def bw_page(size: str, seed: int, nrows: int = 120, top: int = 30):
+# A near-black, not black: the filter prints pure black with K alone
+COLOUR_INK = bytes((8, 8, 8))
+
+
+def bw_page(size: str, seed: int, nrows: int = 120, top: int = 30, ink: bytes = rw.BLACK):
     width, _ = rw.page_geometry(size)
     rows = roundtrip.random_rows(random.Random(seed), width, nrows)
     content = {top + i: r for i, r in enumerate(rows)}
-    return content, (lambda y, w, h: roundtrip.rgb_row(content[y], w) if y in content else rw.WHITE * w)
+    return content, (lambda y, w, h: roundtrip.rgb_row(content[y], w, ink) if y in content else rw.WHITE * w)
 
 
 def expected_line(bits: bytes, width: int, fine: bool) -> bytes:
@@ -173,11 +179,15 @@ def check_round_trips(data: str, td: str) -> None:
         content, source = bw_page(size, seed=len(size))
         path = os.path.join(td, "bw.ras")
         rw.write(path, size, [source])
+        _, near_black = bw_page(size, seed=len(size), ink=COLOUR_INK)
+        colour_path = os.path.join(td, "near-black.ras")
+        rw.write(colour_path, size, [near_black])
         for options in ("BRMonoColor=Mono", "BRMonoColor=Mono TonerSaveMode=ON", "BRMonoColor=FullColor",
                         "BRMonoColor=Auto BRColorMatching=Vivid BRGray=OFF"):
+            mono = "BRMonoColor=Mono" in options
             for fine in (False, True):
                 opts = options + (" " + FINE if fine else "")
-                rc, out, err = run(data, opts, path)
+                rc, out, err = run(data, opts, path if mono else colour_path)
                 check(rc == 0, f"{size} [{opts}]: filter failed: {err.strip()}")
                 if rc:
                     continue
@@ -187,8 +197,7 @@ def check_round_trips(data: str, td: str) -> None:
                 except (ValueError, IndexError, xl2hb.FormatError, xl2hb_fine.DecodeError) as e:
                     check(False, f"{size} [{opts}]: output does not decode: {e}")
                     continue
-                mono = "BRMonoColor=Mono" in options
-                # black is solid K in Mono; with the made-up table solid C, M and Y in colour
+                # black is solid K in Mono; the near-black is solid C, M and Y in colour
                 for plane in ((0,) if mono else (1, 2, 3)):
                     rows = {y: line for (_, p, y), line in got.items() if p == plane}
                     want = {y: expected_line(bits, width, fine) for y, bits in content.items() if any(bits)}

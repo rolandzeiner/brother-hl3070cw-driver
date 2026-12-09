@@ -23,7 +23,9 @@ import xl2hb  # noqa: E402
 _RGB = [b"".join(rw.BLACK if (b >> (7 - i)) & 1 else rw.WHITE for i in range(8)) for b in range(256)]
 
 
-def rgb_row(bits: bytes, width: int) -> bytes:
+def rgb_row(bits: bytes, width: int, ink: bytes = rw.BLACK) -> bytes:
+    if ink != rw.BLACK:
+        return b"".join(ink if bits[x >> 3] >> (7 - (x & 7)) & 1 else rw.WHITE for x in range(width))
     return b"".join(_RGB[b] for b in bits)[: width * 3]
 
 
