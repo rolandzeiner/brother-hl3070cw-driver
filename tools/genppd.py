@@ -223,7 +223,15 @@ def native(linux: bool = False, sibling: str | None = None) -> str:
     ]
     if not linux:
         lines += [
-            "*% macOS colour matching with Brother's ICC profiles (copied into the driver folder at install)",
+            "*% Colour matching as in Brother's PPD: by default macOS passes the document's sRGB",
+            "*% colours on unchanged and the filter's colour tables convert them. Without these",
+            "*% three lines ColorSync applies the ICC profiles below first, and the tables then",
+            "*% convert a second time (shifted colours, tinted greys). The profiles are for",
+            "*% ColorSync, when it is chosen in the print dialog's Color Matching.",
+            "*APSupportsCustomColorMatching: True",
+            '*APCustomColorMatchingProfile sRGB/sRGB: "sRGB"',
+            '*APCustomColorMatchingName name/Brother color tables: ""',
+            '*de.APCustomColorMatchingName name/Brother-Farbtabellen: ""',
             "*cupsICCQualifier2: BRGray",
             "*cupsICCQualifier3: BRResolution",
             f'*cupsICCProfile RGB../Normal: "{DRIVER_DIR}/data/profiles/broch08_PL_NM_IG_ON.icm"',

@@ -110,8 +110,8 @@ this driver (steps 2 to 4), then give the package to this helper, without `sudo`
   tested with a package rebuilt from an installed copy of Brother's driver, not yet with Brother's
   own download.
 - Or Brother's Linux driver `hl3070cwlpr-1.1.2-1.i386.rpm` from the
-  [Linux section](#linux-and-raspberry-pi). It has no colour profiles, so colours, and possibly
-  greys, then look slightly different from Brother's Mac driver.
+  [Linux section](#linux-and-raspberry-pi). It has no colour profiles, which the default colour
+  matching does not use: only ColorSync, chosen under Color Matching in the print dialog, would.
 
 ```sh
 /Library/Printers/HL3070CW-Native/add-brother-data.sh ~/Downloads/hl3070cwlpr-1.1.2-1.i386.rpm
@@ -356,14 +356,10 @@ on Debian 12, Debian 13, Ubuntu 24.04 and Ubuntu 26.04 before a release. 32-bit 
        -P /usr/share/ppd/hl3070cw/mfc9320cw-native.ppd
    ```
 
-All options work as on a Mac, Fine and Secure Print included (`lp -o job-password=1234 file`). Two
-differences:
-
-- On a Mac, Brother's colour profiles adjust colours before the driver gets the page. Brother's
-  Linux driver has no colour profiles, so colours, and possibly greys, can look slightly different
-  from a Mac.
-- If a firewall on the Linux machine blocks outgoing connections, allow port 9100 (printing) and
-  161/udp (printer status) to the printer.
+All options work as on a Mac, Fine and Secure Print included (`lp -o job-password=1234 file`),
+with the same colours: as with Brother's Mac driver, the colour tables convert the document's colours,
+and no colour profile is applied before them. If a firewall on the Linux machine blocks outgoing
+connections, allow port 9100 (printing) and 161/udp (printer status) to the printer.
 
 To update, unpack the newest release and run its `sudo ./install-linux.sh`; printers keep their
 settings, and Brother's package is not needed again. To remove the driver:
@@ -433,8 +429,10 @@ printer expects.
 
 The halftone patterns, colour tables and colour profiles are Brother's. On a Mac, the installer
 copies them from Brother's installed driver, or `add-brother-data.sh` from a package of Brother's,
-into `/Library/Printers/HL3070CW-Native/data`. All supported printers share them. Without profiles
-(data from the Linux package), the driver's PPDs go in without colour matching. On Linux,
+into `/Library/Printers/HL3070CW-Native/data`. All supported printers share them. The colour tables
+convert the document's colours, as with Brother's driver; the profiles are only used when ColorSync is
+chosen under Color Matching in the print dialog. Without profiles (data from the Linux package),
+the PPDs go in without them. On Linux,
 it takes the patterns and tables from Brother's Linux package or installed driver into
 `/usr/share/hl3070cw-native/data`; there are no profiles there. The colour tables are read out of
 Brother's driver program file. None of Brother's files are part of this repository or its releases,

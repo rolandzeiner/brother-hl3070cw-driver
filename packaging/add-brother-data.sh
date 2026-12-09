@@ -69,8 +69,8 @@ add_data() {
         fi
         "$BSDTAR" -xf "$file" -C "$root" || fail "cannot open $file"
         [[ -d $root/opt/brother/Printers/hl3070cw ]] || fail "$file is not Brother's HL-3070CW driver (hl3070cwlpr)"
-        printf '%s\n' "The Linux package has no colour profiles: colours, and possibly greys, will look" \
-            "slightly different from Brother's Mac driver."
+        printf '%s\n' "The Linux package has no colour profiles. The default colour matching does not use them;" \
+            "only ColorSync, chosen under Color Matching in the print dialog, would."
         ;;
     *) die "give Brother's .pkg (open a .dmg first and use the .pkg in it) or its Linux .rpm" ;;
     esac
