@@ -68,7 +68,7 @@ For those nine:
   they are written, also where they say HL-3070CW, and choose your own model when you add the
   printer.
 - Only printing is supported. Faxing and scanning are not.
-- The [Docker print server](docker/README.md) supports only the HL-3070CW.
+- The [Docker print server](docker/README.md) supports them from 1.0.0: set `PRINTER_MODEL`.
 
 ## Install
 
@@ -305,7 +305,7 @@ printer to every computer and phone in the house. Each release has a package for
 for 64-bit Intel and AMD, both with the native driver for all
 [supported printers](#supported-printers) and the PostScript driver for the HL-3070CW. They need Debian 12,
 Raspberry Pi OS 12, Ubuntu 24.04 or newer. Each is installed and printed through CUPS automatically
-on Debian 12, Debian 13 and Ubuntu 24.04 before a release. 32-bit systems are not supported.
+on Debian 12, Debian 13, Ubuntu 24.04 and Ubuntu 26.04 before a release. 32-bit systems are not supported.
 
 1. For the native driver, download Brother's Linux driver for the HL-3070CW, also if you have one of
    the other supported printers, from Brother's

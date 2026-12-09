@@ -1,14 +1,15 @@
 # Print server in Docker
 
-Run the HL-3070CW as a network printer for the computers and phones in the house: CUPS with this
+Run the HL-3070CW, or one of its nine siblings, as a network printer for the computers and phones in the house: CUPS with this
 project's driver in a container, for example on a Raspberry Pi. Macs, iPhones and other clients of
 AirPrint or IPP Everywhere print without installing a driver. It has been used from Macs and an
 iPhone. Windows has not been tested.
 
-The print server supports only the HL-3070CW. The driver itself also supports the
-HL-3040CN, HL-3045CN, HL-3075CW, DCP-9010CN, MFC-9010CN,
-MFC-9120CN, MFC-9125CN, MFC-9320CW and MFC-9325CW, untested. For those, install it on
-the computer instead, as in [the main guide](../README.md#supported-printers).
+From 1.0.0 the print server supports all ten [printers of the driver](../README.md#supported-printers):
+the HL-3070CW and, untested on hardware, the HL-3040CN, HL-3045CN, HL-3075CW, DCP-9010CN,
+MFC-9010CN, MFC-9120CN, MFC-9125CN, MFC-9320CW and MFC-9325CW. Set `PRINTER_MODEL` for those. They
+need the native driver and Brother's Linux package for the HL-3070CW, as below. If you have one,
+please [tell us whether it prints](https://github.com/rolandzeiner/brother-hl3070cw-driver/issues).
 
 Secure Print works with the native driver: **Print with PIN** in a Mac's print dialog reaches the
 printer.
@@ -32,7 +33,7 @@ stable anyway, add `--build-arg DEBIAN=trixie-slim` to `docker compose build`.
 
 - Docker with Compose on a Linux machine that is always on (tested on a Raspberry Pi with
   Raspberry Pi OS 13, 64-bit).
-- For the native driver, Brother's Linux driver for the HL-3070CW: on Brother's
+- For the native driver, Brother's Linux driver for the HL-3070CW, also for the other nine printers: on Brother's
   [download page](https://support.brother.com/g/b/downloadtop.aspx?c=us&lang=en&prod=hl3070cw_all)
   choose **Linux**, then the **LPR printer driver** (rpm or deb). Put it in a folder of its own,
   for example `print-server/brother/`, and keep a copy in your backups: the container needs it at
@@ -69,10 +70,11 @@ services:
 | Setting | Meaning | Default |
 |---|---|---|
 | `PRINTER_URI` | The printer: `socket://IP:9100` | required |
-| `PRINTER_NAME` | Queue name | `HL3070CW` |
-| `PRINTER_INFO` | Name the clients show | `Brother HL-3070CW` |
+| `PRINTER_MODEL` | The printer's model, for example `MFC-9320CW` (from 1.0.0) | `HL-3070CW` |
+| `PRINTER_NAME` | Queue name | the model without its hyphen, like `HL3070CW` |
+| `PRINTER_INFO` | Name the clients show | Brother and the model, like `Brother HL-3070CW` |
 | `PRINTER_LOCATION` | Where the printer stands | empty |
-| `PRINTER_DRIVER` | `native`, or `postscript`: the printer renders the pages itself, without Brother's package, Fine quality, Toner Save from clients and Secure Print | `native` |
+| `PRINTER_DRIVER` | `native`, or `postscript` (HL-3070CW only): the printer renders the pages itself, without Brother's package, Fine quality, Toner Save from clients and Secure Print | `native` |
 | `PRINTER_OPTIONS` | Default options, for example `BREnhanceBlkPrt=ON`. A client's choice of colour or quality replaces the defaults for both, so don't use it for `BRMonoColor` or `BRResolution` | none |
 | `PRINTER_COLOR` | `no` while a colour toner is empty: clients see a black-and-white printer, and whatever they choose there prints in Mono. A job that names the driver's own option (`lp -o BRMonoColor=FullColor`) still prints in colour | `yes` |
 | `LISTEN` | Address and port CUPS listens on | `*:631` |
@@ -82,7 +84,7 @@ services:
 | `LOG_LEVEL` | `warn`, `info` or `debug`. At `debug` the log shows each job's settings, Secure Print PIN included | `warn` |
 
 Then `docker compose up -d print-server`. When it is up, the log (`docker logs print-server`) says
-`Printer HL3070CW ready (UUID …)`.
+`Printer HL3070CW ready (HL-3070CW, UUID …)`.
 
 The container is set up from these settings at every start and keeps everything else in memory:
 
@@ -153,7 +155,8 @@ writes its configuration itself.
 The container has no Avahi of its own: giving a container the host's D-Bus would let it control the
 host. Instead, the host's Avahi announces the printer from a service file. Copy the example below to
 `/etc/avahi/services/airprint-hl3070cw.service` and fill in the UUID from the container's log. Avahi
-picks it up by itself. `rp=` is `printers/` and the queue name.
+picks it up by itself. `rp=` is `printers/` and the queue name. For another model, put its name where
+the example says HL-3070CW.
 
 ```xml
 <?xml version="1.0" standalone='no'?>

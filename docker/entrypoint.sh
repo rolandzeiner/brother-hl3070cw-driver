@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Print server entrypoint: CUPS with the native HL-3070CW driver, configured
-# from the environment at every start (see docker/README.md):
+# Print server entrypoint: CUPS with this project's driver, configured from
+# the environment at every start (see docker/README.md):
 #
 #   PRINTER_URI       the printer, e.g. socket://192.0.2.10:9100   (required)
-#   PRINTER_NAME      queue name                       (default HL3070CW)
-#   PRINTER_INFO      name the clients show            (default Brother HL-3070CW)
+#   PRINTER_MODEL     HL-3070CW or one of its nine siblings, e.g. MFC-9320CW
+#                     (default HL-3070CW; the siblings are untested on hardware)
+#   PRINTER_NAME      queue name                       (default the model, e.g. HL3070CW)
+#   PRINTER_INFO      name the clients show            (default Brother and the model)
 #   PRINTER_LOCATION  where it stands                  (default empty)
-#   PRINTER_DRIVER    native or postscript             (default native)
+#   PRINTER_DRIVER    native or postscript (HL-3070CW only)   (default native)
 #   PRINTER_OPTIONS   default options, e.g. "BRMonoColor=Mono"
 #   LISTEN            address:port to listen on, e.g. 10.13.10.3:631 (default *:631)
 #   ALLOW_FROM        who may print: addresses or networks, * for everyone
@@ -25,7 +27,8 @@
 #                     job's settings, Secure Print PIN included
 #
 # Brother's Linux driver package for the HL-3070CW (hl3070cwlpr, .rpm or .deb)
-# is expected in /brother; its files are only unpacked, never run.
+# is expected in /brother, for the siblings too; its files are only unpacked,
+# never run.
 
 set -Eeuo pipefail
 shopt -s inherit_errexit
@@ -37,6 +40,8 @@ readonly FILTER=/usr/lib/cups/filter/rastertohl3070cw
 readonly WEB_GATE=/usr/local/sbin/web-gate
 readonly UNPACK_DIR=/usr/share/hl3070cw-native/unpack # where the filter looks for a package (--unpacked)
 readonly CUPS_TEMPLATE=/usr/share/hl3070cw-print-server-etc-cups
+# the printers with the HL-3070CW's engine (README.md, Supported printers)
+readonly SIBLINGS='HL-3040CN HL-3045CN HL-3075CW DCP-9010CN MFC-9010CN MFC-9120CN MFC-9125CN MFC-9320CW MFC-9325CW'
 # hl3070cwlpr-1.1.2-1.i386.rpm, the package this driver is tested with
 readonly BROTHER_RPM_SHA256=147208bf44976d488f73ad144187182301983de2821b0efe9a1370d3552dfb22
 
@@ -44,7 +49,11 @@ CUPSD_PID=''
 
 main() {
     : "${PRINTER_URI:?set PRINTER_URI to the printer, e.g. socket://192.0.2.10:9100}"
-    local name=${PRINTER_NAME:-HL3070CW} info=${PRINTER_INFO:-Brother HL-3070CW}
+    local model=${PRINTER_MODEL:-HL-3070CW} slug
+    model=${model^^}
+    slug=$(model_slug "$model") ||
+        die "PRINTER_MODEL '$model' is not a printer of this driver: HL-3070CW, ${SIBLINGS// /, }"
+    local name=${PRINTER_NAME:-${model//-/}} info=${PRINTER_INFO:-Brother $model}
     local location=${PRINTER_LOCATION:-} driver=${PRINTER_DRIVER:-native}
     local listen=${LISTEN:-*:631} allow=${ALLOW_FROM:-@LOCAL} options=${PRINTER_OPTIONS:-}
     local colour=${PRINTER_COLOR:-yes} web=${WEB_FROM:-} loglevel=${LOG_LEVEL:-warn}
@@ -54,6 +63,8 @@ main() {
     safe "PRINTER_NAME" "$name" '^[A-Za-z0-9_-]{1,64}$'
     safe "PRINTER_URI" "$PRINTER_URI" '^(socket|ipp|lpd)://[A-Za-z0-9.:_/-]+$'
     safe "PRINTER_DRIVER" "$driver" '^(native|postscript)$'
+    [[ $driver == native || $slug == hl3070cw ]] ||
+        die "PRINTER_DRIVER=postscript is for the HL-3070CW only; the $model needs the native driver"
     safe "LISTEN" "$listen" '^[]A-Za-z0-9.:*[]+$'  # ] first: inside brackets it is literal there
     safe "ALLOW_FROM" "$allow" '^[A-Za-z0-9.:/@ *-]+$'
     safe "PRINTER_OPTIONS" "$options" '^[A-Za-z0-9=_. -]*$'
@@ -85,12 +96,15 @@ main() {
 
     log "Starting CUPS $(dpkg-query -W -f '${Version}' cups-daemon 2>/dev/null || true), filter $("$FILTER" --version)"
     start_cupsd
-    setup_printer "$name" "$info" "$location" "$driver" "$options" "$colour"
+    setup_printer "$name" "$info" "$location" "$slug-$driver" "$options" "$colour"
     # CUPS gives a new printer a random UUID; set the stable one while CUPS is stopped
     stop_cupsd
     sed -i "s|^UUID .*|UUID urn:uuid:$uuid|" /etc/cups/printers.conf
     start_cupsd
-    log "Printer $name ready (UUID $uuid, colour: $colour): $PRINTER_URI, shared on $listen with ${allow}"
+    log "Printer $name ready ($model, UUID $uuid, colour: $colour): $PRINTER_URI, shared on $listen with ${allow}"
+    if [[ $slug != hl3070cw ]]; then
+        log "The $model is untested with this driver: it gets the HL-3070CW's printer data, as from Brother's driver. Whether it prints: https://github.com/rolandzeiner/brother-hl3070cw-driver/issues"
+    fi
     if [[ -n $web ]]; then
         log "Web interface and administration for: $web"
     fi
@@ -120,6 +134,20 @@ stop_cupsd() {
     kill -TERM "$CUPSD_PID"
     wait "$CUPSD_PID" || true
     CUPSD_PID=''
+}
+
+# The printer's PPD for a model name (upper case), as tools/genppd.py names it:
+# hl3070cw, mfc9320cw, ...
+model_slug() {
+    local m
+    for m in HL-3070CW $SIBLINGS; do
+        if [[ $1 == "$m" ]]; then
+            m=${m//-/}
+            printf '%s\n' "${m,,}"
+            return 0
+        fi
+    done
+    return 1
 }
 
 # A name-based UUID (version 5 layout from a SHA-1) for a seed string.
@@ -278,11 +306,11 @@ copy_brother_data() {
 }
 
 setup_printer() {
-    local name=$1 info=$2 location=$3 driver=$4 options=$5 colour=$6 ppd opt
+    local name=$1 info=$2 location=$3 ppdname=$4 options=$5 colour=$6 ppd opt
     # The PPD is handed over as a file (the printer is new at every start, so
     # there are no saved settings to keep), adapted first where needed.
     ppd=/tmp/print-server.ppd
-    cp "/usr/share/ppd/hl3070cw/hl3070cw-$driver.ppd" "$ppd"
+    cp "/usr/share/ppd/hl3070cw/$ppdname.ppd" "$ppd"
     if [[ $colour == no ]]; then
         # a black-and-white printer for the clients, and Mono whatever they ask for
         sed -i -e 's/^\*ColorDevice: .*/*ColorDevice: False/' -e 's/^\*DefaultBRMonoColor: .*/*DefaultBRMonoColor: Mono/' \

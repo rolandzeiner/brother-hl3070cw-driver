@@ -45,7 +45,7 @@ services:
 
   # one container with an address in each network
   clients:
-    image: &python python:3.13-slim@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
+    image: &python python:3.15-slim@sha256:41ffdbb4535cfbbf0217721cee1e491b961b3e72f2bd53b5504317a11f3ad381
     volumes: [".:/t:ro"]
     command: [python, -I, /t/access.py, clients]
     networks:

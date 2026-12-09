@@ -1,6 +1,6 @@
-# Print server for the Brother HL-3070CW: CUPS with this project's native
-# driver, sharing the printer over IPP (AirPrint, IPP Everywhere). See
-# docker/README.md.
+# Print server for the Brother HL-3070CW and its siblings: CUPS with this
+# project's native driver, sharing the printer over IPP (AirPrint, IPP
+# Everywhere). See docker/README.md.
 #
 # The image holds no file of Brother's: its Linux driver package is mounted at
 # /brother and unpacked at every start.
@@ -40,6 +40,8 @@ RUN apt-get update \
  && cp -a /etc/cups /usr/share/hl3070cw-print-server-etc-cups
 COPY --from=build /src/build/rastertohl3070cw /usr/lib/cups/filter/rastertohl3070cw
 COPY ppd/linux/hl3070cw-native.ppd ppd/hl3070cw-postscript.ppd /usr/share/ppd/hl3070cw/
+# the nine printers with the same engine, untested on hardware (PRINTER_MODEL)
+COPY ppd/linux/siblings/*.ppd /usr/share/ppd/hl3070cw/
 # no raw printing, banner pages or notifiers: see the script
 RUN --mount=type=bind,source=docker/lock-down-cups.sh,target=/tmp/lock-down-cups.sh sh /tmp/lock-down-cups.sh
 COPY docker/entrypoint.sh /usr/local/bin/print-server
@@ -54,6 +56,7 @@ RUN set -eu; cd /usr/lib/cups/cgi-bin; install -d -m 755 ../cgi-real; n=0; \
     [ "$n" -ge 5 ]
 
 EXPOSE 631
+# the entrypoint makes its printer the default: there is one once it is set up
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
-  CMD lpstat -p "${PRINTER_NAME:-HL3070CW}" >/dev/null || exit 1
+  CMD LC_ALL=C lpstat -d | grep -q '^system default destination: ' || exit 1
 ENTRYPOINT ["/usr/local/bin/print-server"]

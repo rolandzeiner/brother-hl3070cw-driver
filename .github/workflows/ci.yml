@@ -59,9 +59,9 @@ jobs:
       matrix:
         include:
           - arch: x86_64
-            runner: ubuntu-24.04
+            runner: ubuntu-26.04
           - arch: arm64
-            runner: ubuntu-24.04-arm
+            runner: ubuntu-26.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -76,7 +76,7 @@ jobs:
           build/rastertohl3070cw --version
       - name: Self-test with sanitizers
         run: |
-          # Ubuntu 24.04 randomises mmap more than AddressSanitizer allows
+          # Ubuntu 24.04 and later randomise mmap more than AddressSanitizer allows
           sudo sysctl -w vm.mmap_rnd_bits=28
           make check
       - name: Self-test as root (owner and mode checks)
@@ -95,17 +95,17 @@ jobs:
       matrix:
         include:
           - arch: x86_64
-            runner: ubuntu-24.04
+            runner: ubuntu-26.04
           - arch: arm64
-            runner: ubuntu-24.04-arm
+            runner: ubuntu-26.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Build on Debian 12 (glibc 2.36, for older distributions too)
-        # debian:12 as of 2026-11-05, for both processors; Dependabot does not move this pin
+        # debian:12 as of 2026-12-09, for both processors; Dependabot does not move this pin
         env:
-          BUILDER: debian:12@sha256:268fb24c39bca92d326dd83ea3abebe4a3f7751c804ffef23bb6d857dd343ff8
+          BUILDER: debian:12@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75
         run: |
           docker run --rm -v "$PWD:/src" -w /src "$BUILDER" sh -ec '
             apt-get update -qq
@@ -114,7 +114,7 @@ jobs:
       - name: Install, print and uninstall on Debian and Ubuntu
         run: |
           package=$(cd build/dist && ls -- *.tar.gz)
-          for image in debian:12 debian:13 ubuntu:24.04; do
+          for image in debian:12 debian:13 ubuntu:24.04 ubuntu:26.04; do
             echo "::group::$image"
             docker run --rm -v "$PWD:/src:ro" "$image" bash /src/tests/linux-package.sh "/src/build/dist/$package"
             echo "::endgroup::"
@@ -127,7 +127,7 @@ jobs:
 
   print-server:
     name: Print server, access rules
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     env:
       COMPOSE_FILE: tests/print-server/compose.yaml
@@ -137,6 +137,17 @@ jobs:
           persist-credentials: false
       - name: Build the image
         run: docker compose build server
+      - name: PRINTER_MODEL is checked
+        # the siblings need the native driver (Brother's files, which CI has not got)
+        run: |
+          refused() {
+            local out
+            out=$(docker run --rm -e PRINTER_URI=socket://127.0.0.1:9 "${@:2}" hl3070cw-access-test:local 2>&1) && return 1
+            printf '%s\n' "$out"
+            grep -qF "$1" <<<"$out"
+          }
+          refused 'is for the HL-3070CW only' -e PRINTER_MODEL=mfc-9320cw -e PRINTER_DRIVER=postscript
+          refused 'is not a printer of this driver' -e PRINTER_MODEL=HL-9999
       - name: Start it
         run: docker compose up -d server open
       - name: Clients, the proxy and everyone else
@@ -152,7 +163,7 @@ jobs:
     # main's builds are the ones releases are made of
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [check, linux-package, print-server]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read

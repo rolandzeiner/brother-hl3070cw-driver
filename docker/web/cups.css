@@ -793,6 +793,16 @@ p.note {
     max-width: 100%;
   }
 
+  /* key and value: a long value (media=iso_a4_210x297mm) breaks, so a long
+     label (Standardeinstellungen) fits beside it */
+  table[summary]:not(.list) th {
+    padding-right: 1rem;
+  }
+
+  table[summary]:not(.list) td {
+    overflow-wrap: anywhere;
+  }
+
   .cups-footer {
     padding-bottom: 1.5rem;
   }
