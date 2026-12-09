@@ -10,7 +10,7 @@
 #   make pkg        macOS: installer package in build/pkg/
 #   make dist       Linux: release package for this processor in build/dist/
 
-VERSION  ?= 0.5.3
+VERSION  ?= 1.0.0
 OS       := $(shell uname -s)
 CFLAGS   ?= -O2 -g
 WARN     := -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wformat=2 -Wstrict-prototypes \

@@ -123,7 +123,7 @@ It works without them.
 ### 2. Download the installer
 
 Open the [latest release](https://github.com/rolandzeiner/brother-hl3070cw-driver/releases/latest).
-Under **Assets**, click the file ending in `.pkg` (for example `HL3070CW-Driver-0.5.3.pkg`). It
+Under **Assets**, click the file ending in `.pkg` (for example `HL3070CW-Driver-1.0.0.pkg`). It
 goes to your Downloads folder.
 
 To check that a file was built by GitHub from this repository (releases after 0.5.0, with the
@@ -137,8 +137,8 @@ gh attestation verify ~/Downloads/FILE --repo rolandzeiner/brother-hl3070cw-driv
 
 Double-click the downloaded file. The first time, macOS refuses to open it:
 
-> **"HL3070CW-Driver-0.5.3.pkg" Not Opened**
-> Apple could not verify "HL3070CW-Driver-0.5.3.pkg" is free of malware that may harm your Mac or
+> **"HL3070CW-Driver-1.0.0.pkg" Not Opened**
+> Apple could not verify "HL3070CW-Driver-1.0.0.pkg" is free of malware that may harm your Mac or
 > compromise your privacy.
 
 macOS shows this for every installer that is not signed with a paid Apple developer certificate,
@@ -147,7 +147,7 @@ the release's `SHA256SUMS` file has its checksum. To open it anyway:
 
 1. Click **Done**. Do not click **Move to Trash**.
 2. Open **System Settings** and click **Privacy & Security** in the sidebar.
-3. Scroll down to **Security**. There is a line saying that "HL3070CW-Driver-0.5.3.pkg" was
+3. Scroll down to **Security**. There is a line saying that "HL3070CW-Driver-1.0.0.pkg" was
    blocked to protect your Mac. Click **Open Anyway** next to it. The button appears only for
    about an hour after you tried to open the file; if it is missing, double-click the file again
    first.
@@ -160,7 +160,7 @@ If you are comfortable with Terminal, this removes the download mark from the fi
 which a double-click opens it directly:
 
 ```sh
-xattr -d com.apple.quarantine ~/Downloads/HL3070CW-Driver-0.5.3.pkg
+xattr -d com.apple.quarantine ~/Downloads/HL3070CW-Driver-1.0.0.pkg
 ```
 
 ### 4. Run the installer
@@ -320,8 +320,8 @@ on Debian 12, Debian 13, Ubuntu 24.04 and Ubuntu 26.04 before a release. 32-bit 
 
    ```sh
    sudo apt install cups cups-filters libarchive-tools
-   tar -xzf ~/Downloads/HL3070CW-Driver-0.5.3-linux-arm64.tar.gz
-   cd HL3070CW-Driver-0.5.3-linux-arm64
+   tar -xzf ~/Downloads/HL3070CW-Driver-1.0.0-linux-arm64.tar.gz
+   cd HL3070CW-Driver-1.0.0-linux-arm64
    ```
 
 3. Install it with the path of Brother's package. To add the printer at the same time, give it a

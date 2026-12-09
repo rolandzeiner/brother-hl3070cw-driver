@@ -49,7 +49,7 @@ stable anyway, add `--build-arg DEBIAN=trixie-slim` to `docker compose build`.
 services:
   print-server:
     build:
-      context: https://github.com/rolandzeiner/brother-hl3070cw-driver.git#v0.5.3   # a release tag, or a commit
+      context: https://github.com/rolandzeiner/brother-hl3070cw-driver.git#v1.0.0   # a release tag, or a commit
       dockerfile: docker/Dockerfile
       network: host                 # only if a firewall blocks traffic from Docker networks
     image: hl3070cw-print-server:local
