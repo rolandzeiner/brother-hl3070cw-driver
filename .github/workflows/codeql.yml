@@ -34,7 +34,9 @@ jobs:
           # Brother's Linux package on a Mac) compiled, and so scanned
           - language: c-cpp
             build-mode: manual
-            os: macos-latest
+            # Intel on purpose: jobs for the arm64 runners (macos-latest) were
+            # often never picked up; `make` builds both architectures anyway
+            os: macos-15-intel
           - language: actions
             build-mode: none
             os: ubuntu-latest
